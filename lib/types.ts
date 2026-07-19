@@ -115,6 +115,16 @@ export interface RatingListItem {
   };
 }
 
+export interface LogListItem {
+  id: string;
+  action: string;
+  fromValue: string | null;
+  toValue: string | null;
+  createdAt: string;
+  user: { id: string; name: string; email: string } | null;
+  ticket: { id: string; ticketNumber: string; title: string };
+}
+
 export interface Ticket {
   id: string;
   ticketNumber: string;
@@ -149,6 +159,7 @@ export interface FaqArticle {
   divisionId: string | null;
   division: Division | null;
   isPublished: boolean;
+  showOnHomepage: boolean;
   viewCount: number;
   authorId: string;
   author: { id: string; name: string };
@@ -177,6 +188,11 @@ export interface ListResponse<T> {
   pagination: Pagination;
 }
 
+export interface FaqListResponse extends ListResponse<FaqArticle> {
+  homepageCount: number;
+  maxHomepageFaq: number;
+}
+
 export interface DashboardSummary {
   total: number;
   byStatus: { status: TicketStatus; total: number }[];
@@ -200,14 +216,14 @@ export interface DashboardSlaBreach {
 export interface DashboardCsat {
   averageScore: number;
   totalRatings: number;
-  latestRating: {
+  latestRatings: {
     score: number;
     feedback: string | null;
     createdAt: string;
     ticketNumber: string;
     ticketTitle: string;
     reporterName: string;
-  } | null;
+  }[];
 }
 
 export const ROLE_CODES = {

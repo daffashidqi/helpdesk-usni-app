@@ -15,11 +15,9 @@ import { useAuth } from "@/lib/auth-context";
 import { useDivisions } from "@/lib/hooks/use-divisions";
 import { apiClient } from "@/lib/api-client";
 import { buildQueryString, queryKeys } from "@/lib/query-keys";
-import type { FaqArticle, ListResponse } from "@/lib/types";
+import type { FaqListResponse } from "@/lib/types";
 
 const AGENT_OR_ADMIN = ["ADMIN", "IT", "AKADEMIK", "BUSP"];
-
-type FaqResponse = ListResponse<FaqArticle>;
 
 export default function FaqPage() {
   const { user } = useAuth();
@@ -42,11 +40,13 @@ export default function FaqPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: queryKeys.faqs(params),
-    queryFn: () => apiClient.get<FaqResponse>(`/faq${buildQueryString(params)}`),
+    queryFn: () => apiClient.get<FaqListResponse>(`/faq${buildQueryString(params)}`),
   });
 
   const canCreate = user?.role ? AGENT_OR_ADMIN.includes(user.role) : false;
   const articles = data?.items ?? [];
+  const homepageCount = data?.homepageCount ?? 0;
+  const maxHomepageFaq = data?.maxHomepageFaq ?? 5;
   const divisionOptions = [
     { value: "all", label: "Semua Division" },
     ...(divisions?.map((d) => ({ value: d.id, label: d.name })) ?? []),
@@ -65,6 +65,16 @@ export default function FaqPage() {
           </LinkButton>
         )}
       </div>
+
+      {canCreate && (
+        <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-600 dark:border-gray-800 dark:bg-white/[0.02] dark:text-gray-300">
+          <Badge size="sm" color={homepageCount >= maxHomepageFaq ? "warning" : "info"}>
+            {homepageCount}/{maxHomepageFaq}
+          </Badge>
+          artikel tampil di homepage publik
+          {homepageCount >= maxHomepageFaq && " — kuota penuh, nonaktifkan salah satu untuk menambah yang baru."}
+        </div>
+      )}
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
@@ -98,15 +108,22 @@ export default function FaqPage() {
             <Link key={article.id} href={`/faq/${article.id}`}>
               <Card className="h-full transition-colors hover:border-brand-300 hover:bg-gray-50 dark:hover:bg-white/[0.02]">
                 <CardContent className="flex h-full flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <Badge size="sm" color="light">
                       {article.division?.name ?? "General"}
                     </Badge>
-                    {!article.isPublished && (
-                      <Badge size="sm" color="warning">
-                        Draft
-                      </Badge>
-                    )}
+                    <div className="flex gap-1">
+                      {article.showOnHomepage && (
+                        <Badge size="sm" color="success">
+                          Homepage
+                        </Badge>
+                      )}
+                      {!article.isPublished && (
+                        <Badge size="sm" color="warning">
+                          Draft
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                   <h3 className="font-medium leading-snug text-gray-800 dark:text-white/90">{article.title}</h3>
                   <p className="line-clamp-2 flex-1 text-sm text-gray-500 dark:text-gray-400">{article.content}</p>

@@ -16,6 +16,7 @@ import {
   ListIcon,
   ShootingStarIcon,
   PlugInIcon,
+  TaskIcon,
   HorizontaLDots,
 } from "@/icons";
 import { useAuth } from "@/lib/auth-context";
@@ -41,6 +42,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   { icon: <BoxCubeIcon />, name: "Kelola Division", path: "/admin/divisions" },
   { icon: <ListIcon />, name: "Kelola Kategori", path: "/admin/categories" },
   { icon: <ShootingStarIcon />, name: "Semua Rating", path: "/admin/ratings" },
+  { icon: <TaskIcon />, name: "Log Aktivitas", path: "/admin/logs" },
   { icon: <PlugInIcon />, name: "Pengaturan", path: "/admin/settings" },
 ];
 

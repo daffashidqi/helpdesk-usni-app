@@ -1,7 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { toast } from "sonner";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { useAuth } from "@/lib/auth-context";
@@ -20,7 +18,6 @@ export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const { user, logout } = useAuth();
   const { data: roles } = useRoles();
-  const router = useRouter();
   const roleName = roles?.find((r) => r.code === user?.role)?.name ?? user?.role;
 
   function toggleDropdown(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
@@ -35,8 +32,10 @@ export default function UserDropdown() {
   const handleLogout = async () => {
     closeDropdown();
     await logout();
-    toast.success("Berhasil logout");
-    router.push("/login");
+    // Full navigation (bukan router.push) supaya tidak race dengan efek
+    // redirect-ke-/login di DashboardLayout saat isAuthenticated berubah
+    // jadi false — window.location menjamin tujuan akhirnya "/".
+    window.location.href = "/";
   };
 
   return (

@@ -14,6 +14,7 @@ export const queryKeys = {
   dashboardCsat: (params?: Record<string, unknown>) => ["dashboard", "csat", params ?? {}] as const,
   ratings: (params?: Record<string, unknown>) => ["ratings", params ?? {}] as const,
   settings: ["settings"] as const,
+  logs: (params?: Record<string, unknown>) => ["logs", params ?? {}] as const,
 };
 
 export function buildQueryString(params: Record<string, unknown> | undefined) {

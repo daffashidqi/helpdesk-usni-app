@@ -152,7 +152,10 @@ export default function TicketsPage() {
     if (agentTab === "MINE") {
       return { ...baseParams, assignedToId: user?.id };
     }
-    return { ...baseParams, status: "OPEN" as TicketStatus };
+    // Pool berisi tiket yang belum di-assign, baik yang baru dibuat (OPEN)
+    // maupun yang dibuka kembali oleh pelapor (REOPENED) — status difilter
+    // di client karena backend hanya menerima satu nilai status per query.
+    return baseParams;
   }, [agentTab, baseParams, isAgent, user?.id]);
 
   const params = isAgent ? agentParams : baseParams;
@@ -165,7 +168,7 @@ export default function TicketsPage() {
   let tickets = data?.items ?? [];
 
   if (isAgent && agentTab === "POOL") {
-    tickets = tickets.filter((t) => !t.assignedToId);
+    tickets = tickets.filter((t) => !t.assignedToId && (t.status === "OPEN" || t.status === "REOPENED"));
   }
 
   if (isPelapor && pelaporTab !== "ALL") {

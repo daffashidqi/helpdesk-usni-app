@@ -62,7 +62,7 @@ function DateRangeFilter({
 }
 
 function CsatCard({ csat, isLoading }: { csat?: DashboardCsat; isLoading: boolean }) {
-  const latest = csat?.latestRating;
+  const latestRatings = csat?.latestRatings ?? [];
 
   return (
     <Card>
@@ -81,30 +81,34 @@ function CsatCard({ csat, isLoading }: { csat?: DashboardCsat; isLoading: boolea
               <Star className="size-5 fill-amber-400 text-amber-400" />
               <span className="text-sm text-gray-500 dark:text-gray-400">({csat?.totalRatings ?? 0} rating)</span>
             </div>
-            {latest && (
-              <div className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-800">
-                <p className="mb-1 text-xs font-medium uppercase text-gray-400 dark:text-gray-500">
+            {latestRatings.length > 0 && (
+              <div className="mt-4 flex flex-col gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
+                <p className="text-xs font-medium uppercase text-gray-400 dark:text-gray-500">
                   Rating Terakhir
                 </p>
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`size-3.5 ${
-                        i < latest.score ? "fill-amber-400 text-amber-400" : "text-gray-300 dark:text-gray-700"
-                      }`}
-                    />
-                  ))}
-                  <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">
-                    {format(new Date(latest.createdAt), "d MMM yyyy", { locale: localeId })}
-                  </span>
-                </div>
-                {latest.feedback && (
-                  <p className="mt-1.5 text-sm italic text-gray-700 dark:text-gray-300">&ldquo;{latest.feedback}&rdquo;</p>
-                )}
-                <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
-                  {latest.reporterName} · {latest.ticketNumber} — {latest.ticketTitle}
-                </p>
+                {latestRatings.map((rating, i) => (
+                  <div key={`${rating.ticketNumber}-${i}`} className={i > 0 ? "border-t border-gray-100 pt-3 dark:border-gray-800" : ""}>
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: 5 }).map((_, starIdx) => (
+                        <Star
+                          key={starIdx}
+                          className={`size-3.5 ${
+                            starIdx < rating.score ? "fill-amber-400 text-amber-400" : "text-gray-300 dark:text-gray-700"
+                          }`}
+                        />
+                      ))}
+                      <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">
+                        {format(new Date(rating.createdAt), "d MMM yyyy", { locale: localeId })}
+                      </span>
+                    </div>
+                    {rating.feedback && (
+                      <p className="mt-1.5 text-sm italic text-gray-700 dark:text-gray-300">&ldquo;{rating.feedback}&rdquo;</p>
+                    )}
+                    <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                      {rating.reporterName} · {rating.ticketNumber} — {rating.ticketTitle}
+                    </p>
+                  </div>
+                ))}
               </div>
             )}
           </>

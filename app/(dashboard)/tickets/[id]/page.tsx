@@ -137,32 +137,96 @@ function StatusUpdateDialog({
 }) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<string>("");
+  const [reason, setReason] = useState("");
+  const [confirmingResolve, setConfirmingResolve] = useState(false);
   const options = (AGENT_STATUS_TRANSITIONS[ticket.status] ?? []).map((s) => ({
     value: s,
     label: TICKET_STATUS_LABELS[s],
   }));
 
+  const reset = () => {
+    setStatus("");
+    setReason("");
+    setConfirmingResolve(false);
+  };
+
   const mutation = useMutation({
-    mutationFn: () => apiClient.patch(`/tickets/${ticket.id}/status`, { status }),
+    mutationFn: () => apiClient.patch(`/tickets/${ticket.id}/status`, { status, reason: reason || undefined }),
     onSuccess: () => {
       toast.success("Status tiket berhasil diperbarui");
       queryClient.invalidateQueries({ queryKey: queryKeys.ticket(ticket.id) });
       onOpenChange(false);
-      setStatus("");
+      reset();
     },
     onError: (error) => toast.error(error instanceof ApiError ? error.message : "Gagal memperbarui status"),
   });
 
+  const handleSubmit = () => {
+    if (status === "RESOLVED" && !confirmingResolve) {
+      setConfirmingResolve(true);
+      return;
+    }
+    mutation.mutate();
+  };
+
+  const canSubmit = status === "PENDING" ? reason.trim().length > 0 : !!status;
+
   return (
-    <Modal isOpen={open} onClose={() => onOpenChange(false)} className="max-w-md m-4">
+    <Modal
+      isOpen={open}
+      onClose={() => {
+        onOpenChange(false);
+        reset();
+      }}
+      className="max-w-md m-4"
+    >
       <div className="p-6">
         <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">Update Status</h4>
-        <Select options={options} placeholder="Pilih status berikutnya" value={status} onChange={setStatus} />
-        <div className="mt-6 flex justify-end">
-          <Button disabled={!status || mutation.isPending} onClick={() => mutation.mutate()}>
-            {mutation.isPending ? "Menyimpan..." : "Simpan"}
-          </Button>
-        </div>
+
+        {confirmingResolve ? (
+          <>
+            <p className="text-sm text-gray-700 dark:text-gray-300">
+              Yakin tiket ini benar-benar sudah selesai ditangani? Pelapor akan diminta konfirmasi penutupan
+              setelah ini.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setConfirmingResolve(false)}>
+                Batal
+              </Button>
+              <Button disabled={mutation.isPending} onClick={() => mutation.mutate()}>
+                {mutation.isPending ? "Menyimpan..." : "Ya, Sudah Selesai"}
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <Select
+              options={options}
+              placeholder="Pilih status berikutnya"
+              value={status}
+              onChange={(v) => {
+                setStatus(v);
+                setReason("");
+              }}
+            />
+            {status === "PENDING" && (
+              <div className="mt-4">
+                <Label>Alasan tertunda</Label>
+                <TextArea
+                  rows={3}
+                  placeholder="Jelaskan kenapa tiket ini tertunda..."
+                  value={reason}
+                  onChange={setReason}
+                />
+              </div>
+            )}
+            <div className="mt-6 flex justify-end">
+              <Button disabled={!canSubmit || mutation.isPending} onClick={handleSubmit}>
+                {mutation.isPending ? "Menyimpan..." : "Simpan"}
+              </Button>
+            </div>
+          </>
+        )}
       </div>
     </Modal>
   );
@@ -454,7 +518,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
     return <Alert variant="error" title="Tidak ditemukan" message="Tiket tidak ditemukan atau kamu tidak punya akses." />;
   }
 
-  const canAssign = isAgent && ticket.status === "OPEN" && sameDivision;
+  const canAssign = isAgent && (ticket.status === "OPEN" || ticket.status === "REOPENED") && sameDivision;
   const canReassign = (isAgent && sameDivision) || isAdmin;
   const canUpdateStatus = isAgent && sameDivision && !!AGENT_STATUS_TRANSITIONS[ticket.status];
   const canConfirmClose = isPelapor && isOwner && ticket.status === "RESOLVED";
