@@ -6,6 +6,7 @@ import { SidebarProvider, useSidebar } from "@/context/SidebarContext";
 import AppHeader from "@/layout/AppHeader";
 import AppSidebar from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
+import { Footer } from "@/components/common/Footer";
 import { useAuth } from "@/lib/auth-context";
 
 function DashboardShell({ children }: { children: React.ReactNode }) {
@@ -20,9 +21,10 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen xl:flex">
       <AppSidebar />
       <Backdrop />
-      <div className={`flex-1 transition-all duration-300 ease-in-out ${mainContentMargin}`}>
+      <div className={`flex flex-1 flex-col transition-all duration-300 ease-in-out ${mainContentMargin}`}>
         <AppHeader />
-        <div className="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">{children}</div>
+        <div className="flex-1 p-4 mx-auto w-full max-w-(--breakpoint-2xl) md:p-6">{children}</div>
+        <Footer />
       </div>
     </div>
   );

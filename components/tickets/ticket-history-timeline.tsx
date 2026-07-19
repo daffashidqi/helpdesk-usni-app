@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
+import { translateHistoryAction } from "@/lib/ticket-history-labels";
 import type { TicketHistory } from "@/lib/types";
 
 export function TicketHistoryTimeline({ histories }: { histories: TicketHistory[] }) {
@@ -13,7 +14,7 @@ export function TicketHistoryTimeline({ histories }: { histories: TicketHistory[
         <li key={history.id} className="relative">
           <span className="absolute -left-[21px] top-1 size-2.5 rounded-full border-2 border-white bg-brand-500 dark:border-gray-900" />
           <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-            {history.action}
+            {translateHistoryAction(history.action)}
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
             {history.user?.name ?? "Sistem"} ·{" "}

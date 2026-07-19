@@ -131,8 +131,8 @@ function PelaporDashboard() {
 
   const items = [
     { label: "Total Tiket Saya", value: data?.pagination.total ?? 0 },
-    { label: "Open", value: counts.OPEN ?? 0 },
-    { label: "Dalam Proses", value: (counts.IN_PROGRESS ?? 0) + (counts.PENDING ?? 0) },
+    { label: "Belum Ditangani", value: counts.OPEN ?? 0 },
+    { label: "Sedang Diproses", value: (counts.IN_PROGRESS ?? 0) + (counts.PENDING ?? 0) },
     { label: "Selesai", value: (counts.RESOLVED ?? 0) + (counts.CLOSED ?? 0) },
   ];
 

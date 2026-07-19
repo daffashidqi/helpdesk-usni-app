@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card/Card";
 import { Skeleton } from "@/components/ui/skeleton/Skeleton";
+import { TICKET_STATUS_LABELS } from "@/lib/ticket-status-labels";
 import type { DashboardSummary } from "@/lib/types";
 
 function StatTile({ label, value, isLoading }: { label: string; value: string | number; isLoading?: boolean }) {
@@ -19,15 +20,6 @@ function StatTile({ label, value, isLoading }: { label: string; value: string | 
   );
 }
 
-const STATUS_LABELS: Record<string, string> = {
-  OPEN: "Open",
-  IN_PROGRESS: "Dalam Proses",
-  PENDING: "Pending",
-  RESOLVED: "Resolved",
-  CLOSED: "Closed",
-  REOPENED: "Dibuka Kembali",
-};
-
 export function SummaryCards({ summary, isLoading }: { summary?: DashboardSummary; isLoading: boolean }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -38,7 +30,7 @@ export function SummaryCards({ summary, isLoading }: { summary?: DashboardSummar
       {summary?.byStatus.map((item) => (
         <StatTile
           key={item.status}
-          label={STATUS_LABELS[item.status] ?? item.status}
+          label={TICKET_STATUS_LABELS[item.status] ?? item.status}
           value={item.total}
           isLoading={isLoading}
         />

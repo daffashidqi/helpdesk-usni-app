@@ -12,6 +12,11 @@ export interface Division {
   isSystem: boolean;
 }
 
+export interface SystemSettings {
+  logoPath: string | null;
+  faviconPath: string | null;
+}
+
 // /auth/login and /auth/me return role/division as plain code strings (JWT
 // snapshot), unlike every other endpoint which embeds the full Role/Division
 // record — see docs/API.md "Catatan role/JWT".

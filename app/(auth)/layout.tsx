@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import GridShape from "@/components/common/GridShape";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
+import { AuthLogo } from "@/components/common/AuthLogo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -13,7 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <GridShape />
             <div className="flex flex-col items-center max-w-xs">
               <Link href="/dashboard" className="mb-4 flex items-center gap-3">
-                <Image width={56} height={56} src="/images/logo/logo-icon.svg" alt="USNI Helpdesk" />
+                <AuthLogo />
                 <span className="text-2xl font-semibold text-white">USNI Helpdesk</span>
               </Link>
               <p className="text-center text-gray-400 dark:text-white/60">

@@ -3,6 +3,7 @@ import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
 import NotificationDropdown from "@/components/header/NotificationDropdown";
 import UserDropdown from "@/components/header/UserDropdown";
 import { useSidebar } from "@/context/SidebarContext";
+import { useSystemSettings, logoUrl } from "@/lib/hooks/use-settings";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -10,6 +11,8 @@ import React, { useState } from "react";
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
+  const { data: settings } = useSystemSettings();
+  const customLogo = logoUrl(settings?.logoPath);
 
   const handleToggle = () => {
     if (window.innerWidth >= 1024) {
@@ -54,7 +57,12 @@ const AppHeader: React.FC = () => {
           </button>
 
           <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
-            <Image width={28} height={28} src="/images/logo/logo-icon.svg" alt="USNI Helpdesk" />
+            {customLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img width={28} height={28} src={customLogo} alt="USNI Helpdesk" className="size-7 object-contain" />
+            ) : (
+              <Image width={28} height={28} src="/images/logo/logo-icon.svg" alt="USNI Helpdesk" />
+            )}
             <span className="font-semibold text-gray-800 dark:text-white/90">USNI Helpdesk</span>
           </Link>
 

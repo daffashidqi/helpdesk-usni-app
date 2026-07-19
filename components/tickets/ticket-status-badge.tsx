@@ -1,4 +1,5 @@
 import Badge from "@/components/ui/badge/Badge";
+import { TICKET_STATUS_LABELS } from "@/lib/ticket-status-labels";
 import type { TicketStatus, TicketUrgency } from "@/lib/types";
 
 type BadgeColor = "primary" | "success" | "error" | "warning" | "info" | "light" | "dark";
@@ -12,19 +13,10 @@ const STATUS_COLORS: Record<TicketStatus, BadgeColor> = {
   REOPENED: "dark",
 };
 
-const STATUS_LABELS: Record<TicketStatus, string> = {
-  OPEN: "Open",
-  IN_PROGRESS: "Dalam Proses",
-  PENDING: "Pending",
-  RESOLVED: "Resolved",
-  CLOSED: "Closed",
-  REOPENED: "Dibuka Kembali",
-};
-
 export function TicketStatusBadge({ status }: { status: TicketStatus }) {
   return (
     <Badge size="sm" color={STATUS_COLORS[status]}>
-      {STATUS_LABELS[status]}
+      {TICKET_STATUS_LABELS[status]}
     </Badge>
   );
 }

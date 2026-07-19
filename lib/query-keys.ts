@@ -13,6 +13,7 @@ export const queryKeys = {
   dashboardSlaBreach: (params?: Record<string, unknown>) => ["dashboard", "sla-breach-rate", params ?? {}] as const,
   dashboardCsat: (params?: Record<string, unknown>) => ["dashboard", "csat", params ?? {}] as const,
   ratings: (params?: Record<string, unknown>) => ["ratings", params ?? {}] as const,
+  settings: ["settings"] as const,
 };
 
 export function buildQueryString(params: Record<string, unknown> | undefined) {

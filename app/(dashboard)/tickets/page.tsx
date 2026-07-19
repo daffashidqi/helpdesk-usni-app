@@ -197,8 +197,8 @@ export default function TicketsPage() {
         <Tabs value={pelaporTab} onValueChange={setPelaporTab}>
           <TabsList>
             <TabsTrigger value="ALL">Semua</TabsTrigger>
-            <TabsTrigger value="OPEN">Open</TabsTrigger>
-            <TabsTrigger value="IN_PROGRESS">Dalam Proses</TabsTrigger>
+            <TabsTrigger value="OPEN">Belum Ditangani</TabsTrigger>
+            <TabsTrigger value="IN_PROGRESS">Sedang Diproses</TabsTrigger>
             <TabsTrigger value="DONE">Selesai</TabsTrigger>
           </TabsList>
         </Tabs>

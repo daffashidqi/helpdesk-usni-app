@@ -39,6 +39,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useCategories } from "@/lib/hooks/use-categories";
 import { apiClient, ApiError, API_URL } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
+import { TICKET_STATUS_LABELS } from "@/lib/ticket-status-labels";
 import type { AppUser, Ticket, TicketAttachment, TicketStatus } from "@/lib/types";
 
 function attachmentUrl(att: TicketAttachment) {
@@ -136,7 +137,10 @@ function StatusUpdateDialog({
 }) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<string>("");
-  const options = (AGENT_STATUS_TRANSITIONS[ticket.status] ?? []).map((s) => ({ value: s, label: s }));
+  const options = (AGENT_STATUS_TRANSITIONS[ticket.status] ?? []).map((s) => ({
+    value: s,
+    label: TICKET_STATUS_LABELS[s],
+  }));
 
   const mutation = useMutation({
     mutationFn: () => apiClient.patch(`/tickets/${ticket.id}/status`, { status }),
@@ -171,6 +175,11 @@ const EDIT_URGENCY_OPTIONS = [
   { value: "CRITICAL", label: "Critical" },
 ];
 
+const EDIT_STATUS_OPTIONS = (Object.keys(TICKET_STATUS_LABELS) as TicketStatus[]).map((status) => ({
+  value: status,
+  label: TICKET_STATUS_LABELS[status],
+}));
+
 function EditTicketForm({
   ticket,
   onClose,
@@ -184,6 +193,7 @@ function EditTicketForm({
   const [description, setDescription] = useState(ticket.description);
   const [categoryId, setCategoryId] = useState(ticket.categoryId);
   const [urgency, setUrgency] = useState<string>(ticket.urgency);
+  const [status, setStatus] = useState<string>(ticket.status);
 
   const categoryOptions = (categories ?? [])
     .filter((c) => c.isActive || c.id === ticket.categoryId)
@@ -191,7 +201,7 @@ function EditTicketForm({
 
   const mutation = useMutation({
     mutationFn: () =>
-      apiClient.patch(`/tickets/${ticket.id}`, { title, description, categoryId, urgency }),
+      apiClient.patch(`/tickets/${ticket.id}`, { title, description, categoryId, urgency, status }),
     onSuccess: () => {
       toast.success("Tiket berhasil diperbarui");
       queryClient.invalidateQueries({ queryKey: queryKeys.ticket(ticket.id) });
@@ -219,6 +229,10 @@ function EditTicketForm({
         <div>
           <Label>Urgency</Label>
           <Select options={EDIT_URGENCY_OPTIONS} value={urgency} onChange={setUrgency} />
+        </div>
+        <div>
+          <Label>Status Tiket</Label>
+          <Select options={EDIT_STATUS_OPTIONS} value={status} onChange={setStatus} />
         </div>
       </div>
       <div className="mt-6 flex justify-end gap-2">

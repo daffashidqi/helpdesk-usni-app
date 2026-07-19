@@ -15,9 +15,11 @@ import {
   BoxCubeIcon,
   ListIcon,
   ShootingStarIcon,
+  PlugInIcon,
   HorizontaLDots,
 } from "@/icons";
 import { useAuth } from "@/lib/auth-context";
+import { useSystemSettings, logoUrl } from "@/lib/hooks/use-settings";
 
 type NavItem = {
   name: string;
@@ -39,9 +41,11 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   { icon: <BoxCubeIcon />, name: "Kelola Division", path: "/admin/divisions" },
   { icon: <ListIcon />, name: "Kelola Kategori", path: "/admin/categories" },
   { icon: <ShootingStarIcon />, name: "Semua Rating", path: "/admin/ratings" },
+  { icon: <PlugInIcon />, name: "Pengaturan", path: "/admin/settings" },
 ];
 
 const AGENT_NAV_ITEMS: NavItem[] = [
+  { icon: <ListIcon />, name: "Kelola Kategori", path: "/admin/categories" },
   { icon: <ShootingStarIcon />, name: "Rating Saya", path: "/ratings" },
 ];
 
@@ -51,8 +55,10 @@ const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const pathname = usePathname();
   const { user } = useAuth();
+  const { data: settings } = useSystemSettings();
   const isAdmin = user?.role === "ADMIN";
   const isAgent = !!user?.role && AGENT_ROLE_CODES.includes(user.role);
+  const customLogo = logoUrl(settings?.logoPath);
 
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
   const showText = isExpanded || isHovered || isMobileOpen;
@@ -88,7 +94,12 @@ const AppSidebar: React.FC = () => {
     >
       <div className={`py-8 flex ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"}`}>
         <Link href="/dashboard" className="flex items-center gap-2">
-          <Image src="/images/logo/logo-icon.svg" alt="USNI Helpdesk" width={32} height={32} />
+          {customLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={customLogo} alt="USNI Helpdesk" width={32} height={32} className="size-8 object-contain" />
+          ) : (
+            <Image src="/images/logo/logo-icon.svg" alt="USNI Helpdesk" width={32} height={32} />
+          )}
           {showText && <span className="text-lg font-semibold text-gray-800 dark:text-white/90">USNI Helpdesk</span>}
         </Link>
       </div>

@@ -1,17 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { id as localeId } from "date-fns/locale";
+import { Trash2 } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import TextArea from "@/components/form/input/TextArea";
 import Checkbox from "@/components/form/input/Checkbox";
 import Badge from "@/components/ui/badge/Badge";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog/ConfirmDialog";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
+import { useAuth } from "@/lib/auth-context";
 import { addCommentSchema, type AddCommentInput } from "@/lib/validations/ticket.schema";
 import type { TicketComment } from "@/lib/types";
 
@@ -29,6 +33,9 @@ export function TicketCommentList({
   canPostInternal: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
+  const [deletingComment, setDeletingComment] = useState<TicketComment | null>(null);
 
   const form = useForm<AddCommentInput>({
     resolver: zodResolver(addCommentSchema),
@@ -42,6 +49,19 @@ export function TicketCommentList({
       queryClient.invalidateQueries({ queryKey: queryKeys.ticket(ticketId) });
     },
     onError: (error) => toast.error(error instanceof ApiError ? error.message : "Gagal menambah komentar"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (commentId: string) => apiClient.delete(`/tickets/${ticketId}/comments/${commentId}`),
+    onSuccess: () => {
+      toast.success("Komentar berhasil dihapus");
+      queryClient.invalidateQueries({ queryKey: queryKeys.ticket(ticketId) });
+      setDeletingComment(null);
+    },
+    onError: (error) => {
+      toast.error(error instanceof ApiError ? error.message : "Gagal menghapus komentar");
+      setDeletingComment(null);
+    },
   });
 
   const content = form.watch("content");
@@ -69,6 +89,16 @@ export function TicketCommentList({
                 <span className="text-xs text-gray-500 dark:text-gray-400">
                   {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true, locale: localeId })}
                 </span>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setDeletingComment(comment)}
+                    className="ml-auto text-gray-400 hover:text-error-500"
+                    title="Hapus komentar"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                )}
               </div>
               <p className="text-sm whitespace-pre-wrap text-gray-700 dark:text-gray-300">{comment.content}</p>
             </div>
@@ -104,6 +134,17 @@ export function TicketCommentList({
           </Button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={!!deletingComment}
+        onOpenChange={(open) => !open && setDeletingComment(null)}
+        title="Hapus komentar ini?"
+        description={`Komentar dari "${deletingComment?.user.name}" akan dihapus permanen dan tidak bisa dikembalikan.`}
+        confirmLabel="Hapus"
+        destructive
+        isConfirming={deleteMutation.isPending}
+        onConfirm={() => deletingComment && deleteMutation.mutate(deletingComment.id)}
+      />
     </div>
   );
 }
